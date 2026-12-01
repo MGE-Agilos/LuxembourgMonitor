@@ -1,12 +1,14 @@
 import { createAttract } from "./attract.js";
 import { createChat } from "./assistant.js";
 import { TABS, renderCommune } from "./commune.js";
-import { FACT_MS, IDLE_MS, KIOSK, VIDEO, VISIT_URL } from "./config.js";
+import { FACT_MS, IDLE_MS, KIOSK, PUBLIC_URL, VIDEO, VISIT_URL } from "./config.js";
 import { displayName, findCommune, loadData } from "./data.js";
 import { h } from "./dom.js";
 import { createGate } from "./gate.js";
 import { createGrMap } from "./grmap.js";
 import { createHelp } from "./help.js";
+import { createKioskQr } from "./kioskqr.js";
+import { shareUrl } from "./share.js";
 import { applyStatic, getLang, setLang, t, tl } from "./i18n.js";
 import { createMap } from "./map.js";
 import { comparisons } from "./ouvivre.js";
@@ -273,6 +275,17 @@ if (KIOSK && !VIDEO) {
     if (chat.isOpen() || chat.hasThread()) { chat.close({ restoreFocus: false }); chat.reset(); }
     if (!home) { resetOuvivre(); go("#/"); } else if (ouvivreState().touched || !homeAttract.running()) { resetOuvivre(); route(); }
   }, 5000);
+}
+
+// Kiosk: permanent QR code to take the app (and the visitor's current choices) on a phone.
+if (KIOSK && !VIDEO) {
+  createKioskQr({
+    getTitle: () => t("kqr.title"),
+    getUrl: () => {
+      const st = ouvivreState();
+      return shareUrl(PUBLIC_URL, { hash: location.hash, hub: st.hub, size: st.size, tenure: st.tenure, lang: getLang() });
+    },
+  });
 }
 
 addEventListener("hashchange", route); // go() routes directly; back/forward between hash entries fires hashchange

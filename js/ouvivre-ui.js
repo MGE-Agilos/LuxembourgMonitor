@@ -2,6 +2,7 @@
 // wide screens, compact cards on phones), Compare (ticked places side by side), Luxembourg in figures.
 // Limits and sources sit behind a small dialog. The Greater Region map (left) follows the ranking.
 import { KIOSK } from "./config.js";
+import { parseShareState } from "./share.js";
 import { compareTable } from "./compare.js";
 import { h } from "./dom.js";
 import { fmt, label } from "./data.js";
@@ -42,11 +43,14 @@ const LIMITS_FR = {
     + "avec la surface)",
 };
 
+// Choices carried by a shared link (kiosk QR code): applied on the web only, the kiosk always starts on the defaults.
+const SHARED = KIOSK || typeof location === "undefined" ? {} : parseShareState(location.search);
 const fresh = () => ({
   // Kirchberg (the largest business district) is shown by default so the map carries the ranking from the start;
   // `touched` tells whether the visitor has interacted (kiosk attract mode runs until then).
   hub: "kirchberg", touched: false, size: 70, tenure: "rent", sort: "left", timeValue: null, countries: new Set(COUNTRIES), selected: null, shown: PAGE,
   tab: "rank", cmp: [], detail: null, colSrc: null, ctrlOpen: true, officialOnly: officialOnly(),
+  ...SHARED,
 });
 let S = fresh();
 export function resetOuvivre() { S = fresh(); }
